@@ -1,14 +1,14 @@
 "use client";
 
-import { Box, Layers, Image as ImageIcon, PenTool, Video, Sparkles } from "lucide-react";
+import { Box, Layers, Image as ImageIcon, PenTool, Video, Sparkles, BrainCircuit } from "lucide-react";
 
 export default function About() {
   const tools = [
-    { name: "Blender", icon: <Box size={18} className="text-purple-400" /> },
+    { name: "Premiere Pro", icon: <Video size={18} className="text-purple-400" /> },
     { name: "After Effects", icon: <Layers size={18} className="text-purple-400" /> },
-    { name: "Photoshop", icon: <ImageIcon size={18} className="text-purple-400" /> },
-    { name: "Illustrator", icon: <PenTool size={18} className="text-purple-400" /> },
-    { name: "Premiere Pro", icon: <Video size={18} className="text-purple-400" /> }
+    { name: "DaVinci Resolve", icon: <ImageIcon size={18} className="text-purple-400" /> },
+    { name: "Generative AI", icon: <BrainCircuit size={18} className="text-purple-400" /> },
+    { name: "Blender", icon: <Box size={18} className="text-purple-400" /> }
   ];
   
   return (
@@ -21,7 +21,7 @@ export default function About() {
         <div className="relative">
           <div className="flex items-center gap-3 mb-6">
             <Sparkles className="text-accent animate-pulse" size={20} />
-            <h3 className="text-sm font-mono tracking-[0.3em] text-accent uppercase opacity-90">Vision & Craft</h3>
+            <h3 className="text-sm font-mono tracking-[0.3em] text-accent uppercase opacity-90">Vision & AI Integration</h3>
           </div>
           
           <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter mb-8 leading-[0.95]">
@@ -35,9 +35,9 @@ export default function About() {
           
           <div className="relative border-l-2 border-accent/30 pl-6 py-2">
             <p className="text-gray-400 text-lg md:text-xl font-light leading-relaxed max-w-lg">
-              I specialize in creating visually stunning motion graphics and detailed 3D assets. With a keen eye for composition and timing, I craft digital content that captures attention and tells a story. 
+              I am a visual artist specializing in <span className="text-white font-medium">motion graphics, advanced video editing, and color grading</span>. My passion lies in masterfully combining raw footage into a cohesive, cinematic foundation to amplify digital storytelling.
               <br/><br/>
-              <span className="text-gray-200 font-normal">From character animation to abstract visual effects, I push the boundaries of digital art.</span>
+              <span className="text-gray-300 font-normal">I actively track emerging <span className="text-accent font-semibold">AI trends</span> and deeply integrate next-generation generative tools into my workflows, fusing traditional editorial craftsmanship with the limitless potential of artificial intelligence.</span>
             </p>
           </div>
         </div>
