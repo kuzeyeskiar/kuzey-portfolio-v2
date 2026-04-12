@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import dynamic from "next/dynamic";
 import "./globals.css";
-
-const SmoothScroll = dynamic(() => import("../components/SmoothScroll"), { ssr: false });
-const CustomCursor = dynamic(() => import("../components/CustomCursor"), { ssr: false });
+import ClientLayoutSetup from "../components/ClientLayoutSetup";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,8 +18,6 @@ export const metadata: Metadata = {
   description: "Digital portfolio of Eren Kuzey Eskiar. Specializing in Motion Design, 3D Art, and VFX.",
 };
 
-const SmokeBackground = dynamic(() => import("../components/SmokeBackground").then(mod => mod.SmokeBackground), { ssr: false });
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,11 +29,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
     >
       <body className="flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground font-sans selection:bg-purple-500/30 selection:text-purple-200">
-        <div className="fixed inset-0 z-[-1] pointer-events-none">
-          <SmokeBackground smokeColor="#a855f7" />
-        </div>
-        <CustomCursor />
-        <SmoothScroll>{children}</SmoothScroll>
+        <ClientLayoutSetup>
+          {children}
+        </ClientLayoutSetup>
       </body>
     </html>
   );
