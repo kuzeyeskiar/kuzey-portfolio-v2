@@ -27,17 +27,15 @@ export default function HeroVideoPlayer({ project }: { project: { heroVideo: str
   return (
     <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#050505]">
       {vimeoId ? (
-        <div className="relative w-full h-full z-20 flex items-center justify-center pt-20 md:pt-0 pointer-events-auto">
-          {/* We use a standard aspect-video container to maintain original ratio without aggressive cropping */}
-          <div className="relative w-full max-w-[100vw] aspect-video">
-            <iframe 
-              src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&muted=1&loop=1&title=0&byline=0&portrait=0`}
-              className="absolute inset-0 w-full h-full"
-              allow="autoplay; fullscreen; picture-in-picture"
-              loading="eager"
-              title={project.title || "Project Video"}
-            />
-          </div>
+        <div className="absolute inset-0 w-full h-full z-20 flex pt-16 md:pt-0 bg-black pointer-events-auto">
+          <iframe 
+            src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&muted=1&loop=1&title=0&byline=0&portrait=0`}
+            className="w-full h-full"
+            style={{ border: 'none' }}
+            allow="autoplay; fullscreen; picture-in-picture"
+            loading="eager"
+            title={project.title || "Project Video"}
+          />
         </div>
       ) : isLocalVideo ? (
         <>
