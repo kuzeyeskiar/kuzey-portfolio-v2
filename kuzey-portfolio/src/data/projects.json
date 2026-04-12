@@ -102,8 +102,8 @@
     "slug": "infinite-formations-an-abstract-collection",
     "title": "Infinite Formations: An Abstract Collection",
     "category": "Abstract Art",
-    "gridVideo": "/media/1775153824524-11.png",
-    "heroVideo": "/media/1775153830322-10.png",
+    "gridVideo": "/media/1775152997733-15.png",
+    "heroVideo": "/media/1775152997733-15.png",
     "role": "Digital Artist / Concept Designer",
     "tools": "Blender, DaVinci Resolve, Adobe Photoshop, Midjourney",
     "client": "Personal Exploration",
@@ -150,7 +150,7 @@
         "span": true
       }
     ],
-    "vimeoUrl": "https://vimeo.com/228014522"
+    "vimeoUrl": null
   },
   {
     "id": "warm-–-sustainable-brand-guidelines",
@@ -265,6 +265,6 @@
         "span": true
       }
     ],
-    "vimeoUrl": "https://vimeo.com/228014522"
+    "vimeoUrl": null
   }
 ]
