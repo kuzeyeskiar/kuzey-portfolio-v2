@@ -26,11 +26,11 @@ export default function About() {
             <h3 className="text-sm font-mono tracking-[0.3em] text-accent uppercase opacity-90">Vision & AI Integration</h3>
           </div>
           
-          <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter mb-8 leading-[0.95]">
-            <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-gray-200 to-gray-500 block">
+          <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter mb-8 leading-[0.95] text-white">
+            <span className="block">
               Shaping The
             </span>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-purple-400 to-white block mt-2">
+            <span className="block mt-2">
               Digital World
             </span>
           </h2>
