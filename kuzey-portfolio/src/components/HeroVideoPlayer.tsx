@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Volume2, VolumeX } from "lucide-react";
 
@@ -15,10 +15,8 @@ export default function HeroVideoPlayer({ project }: { project: { heroVideo: str
     }
   };
 
-  // Improved Vimeo ID extractor
   const getVimeoId = (url?: string) => {
     if (!url) return null;
-    // Handles https://vimeo.com/123456789, https://vimeo.com/channels/mychannel/123456789, etc.
     const match = url.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)([0-9]+)/);
     return match ? match[1] : null;
   };
@@ -27,19 +25,19 @@ export default function HeroVideoPlayer({ project }: { project: { heroVideo: str
   const isLocalVideo = project.heroVideo && project.heroVideo.match(/\.(mp4|webm|mov)$/i);
 
   return (
-    <div className="absolute inset-0 w-full h-full overflow-hidden">
+    <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#050505]">
       {vimeoId ? (
-        <div className="absolute inset-0 w-full h-full bg-black z-10">
-          <iframe 
-            src={`https://player.vimeo.com/video/${vimeoId}?background=1&autoplay=1&muted=1&loop=1&byline=0&title=0&portrait=0&quality=1080p`}
-            className="absolute inset-0 w-full h-full object-cover scale-[1.15]"
-            style={{ width: '100vw', height: '56.25vw', minHeight: '100vh', minWidth: '177.77vh', top: '50%', left: '50%', transform: 'translate(-50%, -50%) scale(1.1)' }}
-            allow="autoplay; fullscreen; picture-in-picture"
-            loading="eager"
-            title={project.title || "Background Video"}
-          />
-          {/* Subtle gradient for text readability */}
-          <div className="absolute inset-x-0 bottom-0 h-[50dvh] bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent z-20 pointer-events-none" />
+        <div className="relative w-full h-full z-20 flex items-center justify-center pt-20 md:pt-0 pointer-events-auto">
+          {/* We use a standard aspect-video container to maintain original ratio without aggressive cropping */}
+          <div className="relative w-full max-w-[100vw] aspect-video">
+            <iframe 
+              src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&muted=1&loop=1&title=0&byline=0&portrait=0`}
+              className="absolute inset-0 w-full h-full"
+              allow="autoplay; fullscreen; picture-in-picture"
+              loading="eager"
+              title={project.title || "Project Video"}
+            />
+          </div>
         </div>
       ) : isLocalVideo ? (
         <>
