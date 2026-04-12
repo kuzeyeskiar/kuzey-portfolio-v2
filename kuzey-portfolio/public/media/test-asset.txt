@@ -1,0 +1,1 @@
+DEPLOYMENT DIAGNOSTIC - Assets should be reachable at /media/test-asset.txt
