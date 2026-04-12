@@ -1,12 +1,14 @@
 "use client";
 
-import { Box, Layers, Image as ImageIcon, PenTool, Video, Sparkles, BrainCircuit } from "lucide-react";
+import { Box, Layers, Image as ImageIcon, PenTool, Video, Sparkles, BrainCircuit, Aperture } from "lucide-react";
 
 export default function About() {
   const tools = [
     { name: "Premiere Pro", icon: <Video size={18} className="text-purple-400" /> },
     { name: "After Effects", icon: <Layers size={18} className="text-purple-400" /> },
-    { name: "DaVinci Resolve", icon: <ImageIcon size={18} className="text-purple-400" /> },
+    { name: "DaVinci Resolve", icon: <Aperture size={18} className="text-purple-400" /> },
+    { name: "Photoshop", icon: <ImageIcon size={18} className="text-purple-400" /> },
+    { name: "Illustrator", icon: <PenTool size={18} className="text-purple-400" /> },
     { name: "Generative AI", icon: <BrainCircuit size={18} className="text-purple-400" /> },
     { name: "Blender", icon: <Box size={18} className="text-purple-400" /> }
   ];
@@ -46,14 +48,10 @@ export default function About() {
         <div className="relative w-full h-full flex flex-col justify-center">
           {/* Glass Panel */}
           <div className="relative w-full rounded-3xl border border-white/10 bg-white/[0.02] backdrop-blur-2xl p-8 md:p-12 shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-hidden">
-            {/* Inner Glare / Reflection */}
-            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
             <div className="absolute -top-24 -right-24 w-48 h-48 bg-accent/20 rounded-full blur-[60px]" />
             
             <h3 className="text-sm font-mono tracking-[0.2em] text-white/50 uppercase mb-8 flex items-center gap-4">
-              <span className="h-[1px] w-8 bg-white/20 block" />
               Arsenal & Tools
-              <span className="h-[1px] flex-1 bg-white/20 block" />
             </h3>
             
             <div className="flex flex-wrap gap-4 relative z-10">
