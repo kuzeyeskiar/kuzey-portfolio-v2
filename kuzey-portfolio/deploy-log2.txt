@@ -1,0 +1,21 @@
+﻿node.exe : Vercel CLI 50.4.
+4
+At line:1 char:1
++ & "C:\Program Files\nodej
+s/node.exe" "C:\Program Fil
+es\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (Ver  
+  cel CLI 50.4.4:String)   
+  [], RemoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+Retrieving projectÔÇĞ
+Deploying kuzeyeskiars-proj
+ects/kuzey-portfolio-v2
+Uploading [----------------
+----] (0.0B/5.8GB)

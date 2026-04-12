@@ -1,0 +1,695 @@
+{
+  "name": "ArtPulse — Günlük Sanat Tarihi Instagram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "⏰ Günlük Tetikleyici",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "notes": "Her gün saat 19:00 Türkiye saati (Europe/Istanbul timezone docker-compose'da ayarlı)"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "date-today",
+              "name": "today",
+              "value": "={{ $now.format('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "date-month",
+              "name": "month",
+              "value": "={{ $now.format('MM') }}",
+              "type": "string"
+            },
+            {
+              "id": "date-day",
+              "name": "day",
+              "value": "={{ $now.format('dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "date-display",
+              "name": "displayDate",
+              "value": "={{ $now.format('d MMMM yyyy') }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "📅 Tarih Ayarla",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://query.wikidata.org/sparql",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "query",
+              "value": "={\n`SELECT DISTINCT ?person ?personLabel ?personDescription ?birthDate ?deathDate ?occupationLabel ?movementLabel ?image ?genderLabel ?nationalityLabel WHERE {\n  {\n    ?person wdt:P106/wdt:P279* wd:Q483501 .\n    ?person wdt:P569 ?birthDate .\n    FILTER(MONTH(?birthDate) = ${$json.month * 1} && DAY(?birthDate) = ${$json.day * 1})\n  } UNION {\n    ?person wdt:P106/wdt:P279* wd:Q483501 .\n    ?person wdt:P570 ?deathDate .\n    FILTER(MONTH(?deathDate) = ${$json.month * 1} && DAY(?deathDate) = ${$json.day * 1})\n  }\n  OPTIONAL { ?person wdt:P106 ?occupation . }\n  OPTIONAL { ?person wdt:P135 ?movement . }\n  OPTIONAL { ?person wdt:P18 ?image . }\n  OPTIONAL { ?person wdt:P21 ?gender . }\n  OPTIONAL { ?person wdt:P27 ?nationality . }\n  SERVICE wikibase:label { bd:serviceParam wikibase:language \"tr,en\". }\n}\nORDER BY DESC(BOUND(?deathDate)) DESC(?birthDate)\nLIMIT 30`\n}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/sparql-results+json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "ArtPulse/1.0 (Instagram Art History Bot)"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "📊 Wikidata SPARQL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "notes": "Bugüne ait sanatçı doğum/ölüm yıl dönümlerini Wikidata'dan çeker"
+    },
+    {
+      "parameters": {
+        "jsCode": "// SPARQL sonuçlarını parse et ve temiz bir listeye dönüştür\nconst sparqlData = $input.first().json;\nconst results = sparqlData.results?.bindings || [];\n\nif (results.length === 0) {\n  return [{ json: { artists: [], count: 0, date: $('📅 Tarih Ayarla').first().json.displayDate, error: 'Bugün için Wikidata sonucu bulunamadı' } }];\n}\n\n// Tekilleştir (aynı sanatçı birden fazla meslek/akımla gelebilir)\nconst artistMap = new Map();\n\nfor (const result of results) {\n  const personUri = result.person?.value || '';\n  const personId = personUri.split('/').pop();\n  \n  if (!artistMap.has(personId)) {\n    artistMap.set(personId, {\n      id: personId,\n      name: result.personLabel?.value || 'Bilinmiyor',\n      description: result.personDescription?.value || '',\n      birthDate: result.birthDate?.value || null,\n      deathDate: result.deathDate?.value || null,\n      eventType: result.deathDate?.value ? 'death_anniversary' : 'birth_anniversary',\n      occupations: [],\n      movements: [],\n      image: result.image?.value || null,\n      gender: result.genderLabel?.value || null,\n      nationality: result.nationalityLabel?.value || null\n    });\n  }\n  \n  const artist = artistMap.get(personId);\n  \n  const occ = result.occupationLabel?.value;\n  if (occ && !artist.occupations.includes(occ)) artist.occupations.push(occ);\n  \n  const mov = result.movementLabel?.value;\n  if (mov && !artist.movements.includes(mov)) artist.movements.push(mov);\n}\n\nconst artists = Array.from(artistMap.values());\n\n// Yıl hesapla\nconst today = new Date();\nfor (const artist of artists) {\n  if (artist.birthDate) {\n    const birthYear = new Date(artist.birthDate).getFullYear();\n    artist.birthYear = birthYear;\n    artist.yearsAgo = today.getFullYear() - birthYear;\n  }\n  if (artist.deathDate) {\n    const deathYear = new Date(artist.deathDate).getFullYear();\n    artist.deathYear = deathYear;\n    artist.yearsSinceDeath = today.getFullYear() - deathYear;\n  }\n}\n\nreturn [{\n  json: {\n    artists: artists,\n    count: artists.length,\n    date: $('📅 Tarih Ayarla').first().json.displayDate,\n    month: $('📅 Tarih Ayarla').first().json.month,\n    day: $('📅 Tarih Ayarla').first().json.day\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "🔄 Veri İşle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0],
+      "notes": "SPARQL sonuçlarını parse eder, tekilleştirir ve yapılandırılmış bir listeye dönüştürür"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://collectionapi.metmuseum.org/public/collection/v1/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.artists[0]?.name || 'painting' }}"
+            },
+            {
+              "name": "hasImages",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "🏛️ Met Museum API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 0],
+      "notes": "Metropolitan Museum API'den ilgili sanatçının eserlerini arar"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Sen dünya çapında tanınan bir sanat tarihçisi ve küratörsün. Bugün {{ $('📅 Tarih Ayarla').first().json.displayDate }}.\\n\\nAşağıdaki veriler bugüne özel sanat tarihindeki olayları gösteriyor:\\n\\nSANATÇI LİSTESİ:\\n{{ JSON.stringify($('🔄 Veri İşle').first().json.artists.slice(0, 15), null, 2) }}\\n\\nMET MUSEUM SONUÇLARI:\\nToplam {{ $json.total || 0 }} eser bulundu.\\n\\nGörevin:\\n1. Listedeki EN ÖNEMLİ 5 sanatçıyı/olayı seç ve her birini detaylı araştır\\n2. Her sanatçının sanat tarihindeki yerini, önemini ve etkisini açıkla\\n3. Teknik üslubunu, kullandığı malzemeleri, ilham kaynaklarını belirt\\n4. Dönemin sanat ortamını ve sosyal bağlamını açıkla\\n5. En bilinen 3 eserini listele\\n\\nYANITINI SADECE JSON OLARAK VER, başka hiçbir şey yazma:\\n{\\n  \\\"events\\\": [\\n    {\\n      \\\"rank\\\": 1,\\n      \\\"artist_name\\\": \\\"\\\",\\n      \\\"artist_name_tr\\\": \\\"\\\",\\n      \\\"event_type\\\": \\\"birth_anniversary veya death_anniversary\\\",\\n      \\\"birth_year\\\": 0,\\n      \\\"death_year\\\": 0,\\n      \\\"years_ago\\\": 0,\\n      \\\"nationality\\\": \\\"\\\",\\n      \\\"description\\\": \\\"Detaylı açıklama (3-4 paragraf, Türkçe)\\\",\\n      \\\"artistic_style\\\": \\\"\\\",\\n      \\\"art_movement\\\": \\\"\\\",\\n      \\\"key_works\\\": [\\\"Eser 1\\\", \\\"Eser 2\\\", \\\"Eser 3\\\"],\\n      \\\"technique\\\": \\\"Kullandığı teknikler\\\",\\n      \\\"historical_context\\\": \\\"Dönemin sanat ortamı\\\",\\n      \\\"fun_facts\\\": [\\\"İlginç bilgi 1\\\", \\\"İlginç bilgi 2\\\"]\\n    }\\n  ]\\n}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.7,\n    \"maxOutputTokens\": 4096,\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "🤖 Gemini Araştırmacı",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 0],
+      "notes": "Gemini ile sanatçıları derinlemesine araştırır ve yapılandırılmış veri üretir"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gemini Araştırmacı çıktısını parse et\nconst response = $input.first().json;\nlet researchData;\n\ntry {\n  const text = response.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  // JSON bloğunu temizle\n  const cleanText = text.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  researchData = JSON.parse(cleanText);\n} catch (e) {\n  researchData = { events: [], error: 'Gemini yanıtı parse edilemedi: ' + e.message };\n}\n\nconst dateInfo = $('📅 Tarih Ayarla').first().json;\n\nreturn [{\n  json: {\n    research: researchData,\n    date: dateInfo.displayDate,\n    artistCount: researchData.events?.length || 0\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "🔄 Araştırma Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Sen bir sanat dergisi baş editörüsün. Instagram'da günlük sanat tarihi içeriği yayınlıyorsun. Bugün {{ $json.date }}.\\n\\nAşağıdaki araştırılmış olaylardan MANŞET olayı seç:\\n{{ JSON.stringify($json.research, null, 2) }}\\n\\nSKORLAMA KRİTERLERİ (her biri 1-10):\\n1. Sanatsal Etki: Sanat tarihine gerçek katkısı\\n2. Görsel Potansiyel: Instagram'da göze çarpacak görsel üretme potansiyeli\\n3. Hikaye Gücü: Takipçilerin ilgisini çekecek anlatı derinliği\\n4. Kültürel Güncellik: Günümüzle bağlantısı\\n5. Tanınırlık: Geniş kitlenin tanıma olasılığı\\n\\nYANITINI SADECE JSON OLARAK VER:\\n{\\n  \\\"headline\\\": {\\n    \\\"artist_name\\\": \\\"\\\",\\n    \\\"event_type\\\": \\\"\\\",\\n    \\\"years_ago\\\": 0,\\n    \\\"scores\\\": {\\n      \\\"artistic_impact\\\": 0,\\n      \\\"visual_potential\\\": 0,\\n      \\\"story_power\\\": 0,\\n      \\\"cultural_relevance\\\": 0,\\n      \\\"recognition\\\": 0\\n    },\\n    \\\"total_score\\\": 0,\\n    \\\"editorial_reasoning\\\": \\\"Bu olayı neden seçtim...\\\",\\n    \\\"angle\\\": \\\"İçeriğin açısı ve vurgusu\\\",\\n    \\\"key_works\\\": [],\\n    \\\"art_movement\\\": \\\"\\\",\\n    \\\"artistic_style\\\": \\\"\\\",\\n    \\\"technique\\\": \\\"\\\",\\n    \\\"description\\\": \\\"Detaylı açıklama\\\"\\n  },\\n  \\\"trivia\\\": [\\n    \\\"İlginç bilgi 1\\\",\\n    \\\"İlginç bilgi 2\\\",\\n    \\\"İlginç bilgi 3\\\"\\n  ]\\n}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.5,\n    \"maxOutputTokens\": 2048,\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "📝 Gemini Editör",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 0],
+      "notes": "Olayları skorlar ve manşet olayı seçer"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Editör çıktısını parse et\nconst response = $input.first().json;\nlet editorialData;\n\ntry {\n  const text = response.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const cleanText = text.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  editorialData = JSON.parse(cleanText);\n} catch (e) {\n  editorialData = { headline: { artist_name: 'Bilinmiyor' }, trivia: [], error: e.message };\n}\n\nreturn [{ json: { editorial: editorialData } }];"
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "🔄 Editör Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Sen bir sanat yönetmeni ve fotoğraf direktörüsün. Instagram (4:5 aspect ratio) için sanatsal bir görsel üretilecek.\\n\\nKONU: {{ $json.editorial.headline.artist_name }} - {{ $json.editorial.headline.event_type === 'birth_anniversary' ? 'Doğum Yıl Dönümü' : 'Ölüm Yıl Dönümü' }}\\nSANAT AKIMI: {{ $json.editorial.headline.art_movement || 'Belirtilmemiş' }}\\nTEKNİK: {{ $json.editorial.headline.technique || 'Belirtilmemiş' }}\\nÖNEMLİ ESERLERİ: {{ JSON.stringify($json.editorial.headline.key_works || []) }}\\nÜSLUP: {{ $json.editorial.headline.artistic_style || 'Belirtilmemiş' }}\\n\\nGÖREVİN: Bu sanatçıyı ve sanatını yansıtan, Instagram'da dikkat çekecek sinematik bir görsel için detaylı prompt yaz.\\n\\nKRİTERLER:\\n1. Sanatçının en ünlü eserinden veya tarzından ilham al\\n2. Dramatik ışıklandırma kullan\\n3. Sanatçının renk paletinden ilham al\\n4. Sinematik composition (üçler kuralı, altın oran)\\n5. Metin veya yazı İÇERMESİN\\n6. İnsan yüzü İÇERMESİN (telif hakları)\\n7. Sanatçının atölyesi, paleti, fırçaları, veya eserlerinin soyut yorumu olabilir\\n\\nYANITINI SADECE JSON OLARAK VER:\\n{\\n  \\\"prompt\\\": \\\"Detaylı İngilizce prompt (tek paragraf, 100-150 kelime). NO text, NO letters, NO words in the image. NO human faces.\\\",\\n  \\\"style_reference\\\": \\\"İlham alınan sanatçı/akım\\\",\\n  \\\"mood\\\": \\\"dramatic/serene/ethereal/bold/melancholic\\\",\\n  \\\"color_palette\\\": \\\"Ana renkler\\\",\\n  \\\"lighting\\\": \\\"Işık açıklaması\\\"\\n}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.9,\n    \"maxOutputTokens\": 1024,\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "🎨 Gemini Prompt Yazarı",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 0],
+      "notes": "Sanatçıya özel sinematik görsel promptu hazırlar"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prompt yazarı çıktısını parse et\nconst response = $input.first().json;\nlet promptData;\n\ntry {\n  const text = response.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const cleanText = text.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  promptData = JSON.parse(cleanText);\n} catch (e) {\n  promptData = {\n    prompt: 'A dramatic artistic still life with painter palette, brushes, and canvas in warm golden light, cinematic composition, oil painting atmosphere, no text, no human faces',\n    mood: 'dramatic',\n    error: e.message\n  };\n}\n\n// Editorial verisini de taşı\nconst editorial = $('🔄 Editör Parse').first().json.editorial;\n\nreturn [{\n  json: {\n    imagePrompt: promptData,\n    editorial: editorial\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "🔄 Prompt Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"{{ $json.imagePrompt.prompt }} Aspect ratio 4:5, high quality, cinematic, no text, no letters, no words, no human faces.\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"responseModalities\": [\"TEXT\", \"IMAGE\"]\n  }\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "🖼️ Nano Banana 2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2420, 0],
+      "notes": "Gemini image generation (Nano Banana 2) ile görsel üretir. Model adını güncel sürüme göre ayarlayın."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nano Banana 2 çıktısından base64 görseli çıkar\nconst response = $input.first().json;\nconst parts = response.candidates?.[0]?.content?.parts || [];\n\nlet imageBase64 = null;\nlet mimeType = 'image/png';\n\nfor (const part of parts) {\n  if (part.inlineData) {\n    imageBase64 = part.inlineData.data;\n    mimeType = part.inlineData.mimeType || 'image/png';\n    break;\n  }\n}\n\nif (!imageBase64) {\n  throw new Error('Görsel üretilemedi! Gemini API yanıtında görsel verisi bulunamadı.');\n}\n\n// Editorial ve prompt verisini taşı\nconst editorial = $('🔄 Prompt Parse').first().json.editorial;\nconst imagePrompt = $('🔄 Prompt Parse').first().json.imagePrompt;\n\nreturn [{\n  json: {\n    imageBase64: imageBase64,\n    mimeType: mimeType,\n    editorial: editorial,\n    imagePrompt: imagePrompt\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "🔄 Görsel Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2640, 0],
+      "notes": "Gemini yanıtından base64 görsel verisini çıkarır"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.IMGBB_API_KEY }}"
+            },
+            {
+              "name": "image",
+              "value": "={{ $json.imageBase64 }}"
+            },
+            {
+              "name": "name",
+              "value": "=artpulse_{{ $('📅 Tarih Ayarla').first().json.today }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "📤 ImgBB Upload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2860, 0],
+      "notes": "Üretilen görseli ImgBB'ye yükler ve public URL alır (Instagram için gerekli)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ImgBB yanıtından URL al ve önceki verileri birleştir\nconst imgbbResponse = $input.first().json;\nconst imageUrl = imgbbResponse.data?.url || imgbbResponse.data?.display_url || '';\n\nif (!imageUrl) {\n  throw new Error('ImgBB upload başarısız! URL alınamadı.');\n}\n\n// Önceki node'lardan verileri al\nconst editorial = $('🔄 Görsel Parse').first().json.editorial;\nconst imagePrompt = $('🔄 Görsel Parse').first().json.imagePrompt;\n\nreturn [{\n  json: {\n    imageUrl: imageUrl,\n    editorial: editorial,\n    imagePrompt: imagePrompt\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0015-4000-8000-000000000015",
+      "name": "🔄 URL Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3080, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Sen bir Instagram içerik uzmanısın. Sanat tarihi hesabı için Türkçe caption yaz.\\n\\nMANŞET BİLGİLERİ:\\nSanatçı: {{ $json.editorial.headline.artist_name }}\\nOlay: {{ $json.editorial.headline.event_type === 'birth_anniversary' ? 'Doğum Yıl Dönümü' : 'Ölüm Yıl Dönümü' }}\\nKaç yıl önce: {{ $json.editorial.headline.years_ago || '?' }}\\nSanat Akımı: {{ $json.editorial.headline.art_movement || '-' }}\\nÖnemli Eserleri: {{ JSON.stringify($json.editorial.headline.key_works || []) }}\\nEditöryal Açı: {{ $json.editorial.headline.angle || '' }}\\nDetay: {{ $json.editorial.headline.description || '' }}\\n\\nTRİVIA:\\n{{ JSON.stringify($json.editorial.trivia || [], null, 2) }}\\n\\nKURALLAR:\\n- Tamamen Türkçe yaz\\n- İlk cümle dikkat çekici olsun (hook) — soru veya çarpıcı bir bilgiyle başla\\n- 2-3 kısa paragraf yaz\\n- Her paragraf başına 1 emoji koy (abartma)\\n- Trivia bilgilerini 'Biliyor muydunuz?' bölümüyle ekle\\n- Sonunda CTA ekle: 'Kaydet 🔖 ve sanat sever arkadaşlarınla paylaş!'\\n- 20-25 hashtag ekle (Türkçe + İngilizce karışık)\\n- TOPLAM karakter limiti: max 2200\\n\\nYANITINI SADECE JSON OLARAK VER:\\n{\\n  \\\"caption\\\": \\\"Tam Instagram caption + hashtag'ler dahil\\\",\\n  \\\"alt_text\\\": \\\"Görme engelli kullanıcılar için 100 kelimelik görsel açıklaması (Türkçe)\\\"\\n}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.8,\n    \"maxOutputTokens\": 2048,\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-0016-4000-8000-000000000016",
+      "name": "✍️ Gemini Copywriter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3300, 0],
+      "notes": "Instagram Türkçe caption ve hashtag'leri üretir"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Caption verisini parse et\nconst response = $input.first().json;\nlet captionData;\n\ntry {\n  const text = response.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const cleanText = text.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  captionData = JSON.parse(cleanText);\n} catch (e) {\n  captionData = {\n    caption: 'Bugün sanat tarihinde önemli bir gün... #SanatTarihi #ArtHistory',\n    alt_text: 'Sanat tarihi ile ilgili bir görsel',\n    error: e.message\n  };\n}\n\n// Tüm verileri birleştir\nconst imageUrl = $('🔄 URL Parse').first().json.imageUrl;\nconst editorial = $('🔄 URL Parse').first().json.editorial;\n\nreturn [{\n  json: {\n    caption: captionData.caption,\n    altText: captionData.alt_text,\n    imageUrl: imageUrl,\n    artistName: editorial.headline?.artist_name || 'Bilinmiyor',\n    eventType: editorial.headline?.event_type || 'unknown',\n    totalScore: editorial.headline?.total_score || 0\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0017-4000-8000-000000000017",
+      "name": "🔄 Caption Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3520, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.INSTAGRAM_BUSINESS_ACCOUNT_ID }}/media",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.imageUrl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $env.META_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0018-4000-8000-000000000018",
+      "name": "📸 Instagram Media Create",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3740, 0],
+      "notes": "Instagram'a görseli yükler ve creation_id alır"
+    },
+    {
+      "parameters": {
+        "time": 10,
+        "unit": "seconds"
+      },
+      "id": "a1b2c3d4-0019-4000-8000-000000000019",
+      "name": "⏳ Bekle",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [3960, 0],
+      "notes": "Instagram'ın görseli işlemesi için 10 saniye bekler"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.INSTAGRAM_BUSINESS_ACCOUNT_ID }}/media_publish",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $('📸 Instagram Media Create').first().json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $env.META_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0020-4000-8000-000000000020",
+      "name": "📸 Instagram Publish",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [4180, 0],
+      "notes": "Yüklenen görseli Instagram'da yayınlar"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final log verisini hazırla\nconst captionData = $('🔄 Caption Parse').first().json;\nconst dateInfo = $('📅 Tarih Ayarla').first().json;\nconst publishResult = $input.first().json;\n\nreturn [{\n  json: {\n    date: dateInfo.displayDate,\n    artist: captionData.artistName,\n    eventType: captionData.eventType,\n    score: captionData.totalScore,\n    imageUrl: captionData.imageUrl,\n    instagramPostId: publishResult.id || 'N/A',\n    status: publishResult.id ? '✅ Yayınlandı' : '❌ Hata',\n    caption: captionData.caption?.substring(0, 200) + '...',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0021-4000-8000-000000000021",
+      "name": "📋 Log Hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [4400, 0],
+      "notes": "Tüm sonuçları Google Sheets loglaması için hazırlar"
+    }
+  ],
+  "connections": {
+    "⏰ Günlük Tetikleyici": {
+      "main": [
+        [
+          {
+            "node": "📅 Tarih Ayarla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📅 Tarih Ayarla": {
+      "main": [
+        [
+          {
+            "node": "📊 Wikidata SPARQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Wikidata SPARQL": {
+      "main": [
+        [
+          {
+            "node": "🔄 Veri İşle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Veri İşle": {
+      "main": [
+        [
+          {
+            "node": "🏛️ Met Museum API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🏛️ Met Museum API": {
+      "main": [
+        [
+          {
+            "node": "🤖 Gemini Araştırmacı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Gemini Araştırmacı": {
+      "main": [
+        [
+          {
+            "node": "🔄 Araştırma Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Araştırma Parse": {
+      "main": [
+        [
+          {
+            "node": "📝 Gemini Editör",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Gemini Editör": {
+      "main": [
+        [
+          {
+            "node": "🔄 Editör Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Editör Parse": {
+      "main": [
+        [
+          {
+            "node": "🎨 Gemini Prompt Yazarı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎨 Gemini Prompt Yazarı": {
+      "main": [
+        [
+          {
+            "node": "🔄 Prompt Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Prompt Parse": {
+      "main": [
+        [
+          {
+            "node": "🖼️ Nano Banana 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🖼️ Nano Banana 2": {
+      "main": [
+        [
+          {
+            "node": "🔄 Görsel Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Görsel Parse": {
+      "main": [
+        [
+          {
+            "node": "📤 ImgBB Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📤 ImgBB Upload": {
+      "main": [
+        [
+          {
+            "node": "🔄 URL Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 URL Parse": {
+      "main": [
+        [
+          {
+            "node": "✍️ Gemini Copywriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✍️ Gemini Copywriter": {
+      "main": [
+        [
+          {
+            "node": "🔄 Caption Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Caption Parse": {
+      "main": [
+        [
+          {
+            "node": "📸 Instagram Media Create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📸 Instagram Media Create": {
+      "main": [
+        [
+          {
+            "node": "⏳ Bekle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏳ Bekle": {
+      "main": [
+        [
+          {
+            "node": "📸 Instagram Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📸 Instagram Publish": {
+      "main": [
+        [
+          {
+            "node": "📋 Log Hazırla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "ArtPulse"
+    },
+    {
+      "name": "Instagram"
+    },
+    {
+      "name": "Sanat"
+    }
+  ],
+  "triggerCount": 1
+}

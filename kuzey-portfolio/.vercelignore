@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+*.tsbuildinfo
+build_error.log
+lint.txt
+deploy-log.txt
+deploy-log2.txt
+vercel-projects.txt
+
+public/media/**/*.mp4
+public/media/**/*.zip

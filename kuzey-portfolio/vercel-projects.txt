@@ -1,0 +1,9 @@
+﻿Vercel CLI 50.4.4
+Fetching projects in kuzeyeskiars-projects
+> Projects found under kuzeyeskiars-projects  [1s]
+System.Management.Automation.RemoteException
+  Project Name         Latest Production URL                                         Updated   Node Version   
+  kuzey-portfolio-v2   https://kuzey-portfolio-v2-kuzeyeskiars-projects.vercel.app   7d        24.x           
+  saas-client-portal   https://saas-client-portal-six.vercel.app                     81d       24.x           
+  production-app       https://production-app-sage.vercel.app                        83d       24.x           
+System.Management.Automation.RemoteException

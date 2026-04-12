@@ -1,0 +1,26 @@
+﻿node.exe : Vercel CLI 50.4.
+4
+At line:1 char:1
++ & "C:\Program Files\nodej
+s/node.exe" "C:\Program Fil
+es\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (Ver  
+  cel CLI 50.4.4:String)   
+  [], RemoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+Retrieving projectÔÇĞ
+Error: The provided path ÔÇ
+£~\.gemini\antigravity\scra
+tch\kuzeyproje\kuzey-portfo
+lio\kuzey-portfolioÔÇØ does
+ not exist. To change your 
+Project Settings, go to htt
+ps://vercel.com/kuzeyeskiar
+s-projects/kuzey-portfolio-
+v2/settings

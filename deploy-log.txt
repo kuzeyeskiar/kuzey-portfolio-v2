@@ -1,0 +1,319 @@
+﻿node.exe : Vercel CLI 50.4.
+4
+At line:1 char:1
++ & "C:\Program Files\nodej
+s/node.exe" "C:\Program Fil
+es\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (Ver  
+  cel CLI 50.4.4:String)   
+  [], RemoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+Loading scopesÔÇĞ
+Searching for existing proj
+ectsÔÇĞ
+No framework detected. Defa
+ult Project Settings:
+- Build Command: `npm run v
+ercel-build` or `npm run bu
+ild`
+- Development Command: None
+- Install Command: `yarn in
+stall`, `pnpm install`, `np
+m install`, or `bun install
+`
+- Output Directory: `public
+` if it exists, or `.`
+Linked to kuzeyeskiars-proj
+ects/kuzeyproje (created .v
+ercel and added it to .giti
+gnore)
+> Connecting GitHub reposit
+ory: https://github.com/kuz
+eyeskiar/kuzey-portfolio-v2
+> Connected
+Deploying kuzeyeskiars-proj
+ects/kuzeyproje
+Uploading [----------------
+----] (0.0B/5.8GB)
+Error: AbortError: The user
+ aborted a request.
+Error: An unexpected error 
+occurred!
+Error: FetchError: invalid 
+json response body at https
+://api.vercel.com/v2/files?
+teamId=team_xhprDOqkgDf4KeX
+44Eb8Z3q3 reason: Unexpecte
+d token 'I', "Internal S"..
+. is not valid JSON
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+Error: An unexpected error 
+occurred!
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)
+This error originated eithe
+r by throwing inside of an 
+async function without a ca
+tch block, or by rejecting 
+a promise which was not han
+dled with .catch(). The pro
+mise rejected with the reas
+on:
+Error: AbortError: The user
+ aborted a request.
+    at uploadList.<computed
+>.retries (file:///C:/Users
+/Kuzey/AppData/Roaming/npm/
+node_modules/vercel/dist/in
+dex.js:59900:21)
+    at process.processTicks
+AndRejections (node:interna
+l/process/task_queues:103:5
+)

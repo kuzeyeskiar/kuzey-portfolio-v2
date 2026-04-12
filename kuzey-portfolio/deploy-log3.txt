@@ -1,0 +1,161 @@
+﻿node.exe : Vercel CLI 50.4.
+4
+At line:1 char:1
++ & "C:\Program Files\nodej
+s/node.exe" "C:\Program Fil
+es\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (Ver  
+  cel CLI 50.4.4:String)   
+  [], RemoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+Retrieving projectÔÇĞ
+Deploying kuzeyeskiars-proj
+ects/kuzey-portfolio-v2
+Uploading [----------------
+----] (0.0B/41.4MB)
+Uploading [=====-----------
+----] (10.4MB/41.4MB)
+Uploading [==========------
+----] (20.7MB/41.4MB)
+Uploading [===============-
+----] (31.1MB/41.4MB)
+Uploading [================
+====] (41.4MB/41.4MB)
+Inspect: https://vercel.com
+/kuzeyeskiars-projects/kuze
+y-portfolio-v2/GthcQMwtFfYz
+N8ZtES1GHpAREKoQ [26s]
+Production: https://kuzey-p
+ortfolio-v2-k62c2srx2-kuzey
+eskiars-projects.vercel.app
+ [26s]
+Building...
+Building...
+Building: Running build in 
+Washington, D.C., USA (East
+) ÔÇô iad1
+Building: Build machine con
+figuration: 2 cores, 8 GB
+Building: Retrieving list o
+f deployment files...
+Building: Previous build ca
+ches not available.
+Building: Downloading 123 d
+eployment files...
+Building: Running "vercel b
+uild"
+Building: Vercel CLI 50.42.
+0
+Building: Installing depend
+encies...
+Building: added 457 package
+s in 17s
+Building: 153 packages are 
+looking for funding
+Building: run `npm fund` fo
+r details
+Building: Detected Next.js 
+version: 16.2.2
+Building: Running "npm run 
+build"
+Building: > kuzey-portfolio
+@0.1.0 build
+Building: > next build
+Building: Attention: Next.j
+s now collects completely a
+nonymous telemetry regardin
+g usage.
+Building: This information 
+is used to shape Next.js' r
+oadmap and prioritize featu
+res.
+Building: You can learn mor
+e, including how to opt-out
+ if you'd not like to parti
+cipate in this anonymous pr
+ogram, by visiting the foll
+owing URL:
+Building: https://nextjs.or
+g/telemetry
+Building: Ôû▓ Next.js 16.2.
+2 (Turbopack)
+Building: Creating an optim
+ized production build ...
+Building: Ô£ô Compiled succ
+essfully in 10.1s
+Building: Running TypeScrip
+t ...
+Building: Finished TypeScri
+pt in 5.5s ...
+Building: Collecting page d
+ata using 1 worker ...
+Building: Generating static
+ pages using 1 worker (0/17
+) ...
+Building: Generating static
+ pages using 1 worker (4/17
+)
+Building: Generating static
+ pages using 1 worker (8/17
+)
+Building: Generating static
+ pages using 1 worker (12/1
+7)
+Building: Ô£ô Generating st
+atic pages using 1 worker (
+17/17) in 408ms
+Building: Finalizing page o
+ptimization ...
+Building: Running onBuildCo
+mplete from Vercel
+Building: Route (app)
+Building: Ôöî Ôùï /
+Building: Ôö£ Ôùï /_not-fou
+nd
+Building: Ôö£ ãÆ /api/certi
+fications
+Building: Ôö£ ãÆ /api/proje
+cts
+Building: Ôö£ ãÆ /api/uploa
+d
+Building: Ôö£ Ôùï /studio
+Building: Ôöö ÔùÅ /work/[sl
+ug]
+Building: Ôö£ /work/wild-in
+stincts
+Building: Ôö£ /work/stop-cr
+ying-your-heart-out
+Building: Ôö£ /work/devotio
+n
+Building: Ôöö [+6 more path
+s]
+Building: Ôùï  (Static)   p
+rerendered as static conten
+t
+Building: ÔùÅ  (SSG)      p
+rerendered as static HTML (
+uses generateStaticParams)
+Building: ãÆ  (Dynamic)  se
+rver-rendered on demand
+Building: Build Completed i
+n /vercel/output [37s]
+Building: Deploying outputs
+...
+Building: Deployment comple
+ted
+Building: Creating build ca
+che...
+[2K[1A[2K[GProduction: 
+https://kuzey-portfolio-v2-
+k62c2srx2-kuzeyeskiars-proj
+ects.vercel.app [2m]
+Completing...
+Aliased: https://kuzey-port
+folio-v2.vercel.app [2m]
+https://kuzey-portfolio-v2-k62c2srx2-kuzeyeskiars-projects.vercel.app
