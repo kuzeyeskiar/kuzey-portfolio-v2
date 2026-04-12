@@ -35,7 +35,7 @@ export default function About() {
             </span>
           </h2>
           
-          <div className="relative border-l-2 border-accent/30 pl-6 py-2">
+          <div className="relative py-2">
             <p className="text-gray-400 text-lg md:text-xl font-light leading-relaxed max-w-lg">
               I am a visual artist specializing in <span className="text-white font-medium">motion graphics, advanced video editing, and color grading</span>. My passion lies in masterfully combining raw footage into a cohesive, cinematic foundation to amplify digital storytelling.
               <br/><br/>
@@ -72,7 +72,7 @@ export default function About() {
               ))}
             </div>
             
-            <div className="mt-12 pt-8 border-t border-white/5 flex items-center justify-between">
+            <div className="mt-12 pt-8 flex items-center justify-between">
               <div className="text-xs font-mono text-gray-500 uppercase tracking-widest">
                 Always Exploring
               </div>
